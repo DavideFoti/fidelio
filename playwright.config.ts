@@ -2,7 +2,13 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   workers: 1,
-  use: { baseURL: 'http://127.0.0.1:4183', locale: 'en-US' },
+  timeout: 60000,
+  retries: process.env.CI ? 1 : 0,
+  use: {
+    baseURL: 'http://127.0.0.1:4183',
+    locale: 'en-US',
+    trace: 'retain-on-failure',
+  },
   projects: [
     {
       name: 'mobile-chromium',

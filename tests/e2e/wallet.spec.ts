@@ -36,16 +36,19 @@ test('mobile wallet CRUD, favorite, search, layouts, preferences, offline reload
   context,
 }) => {
   await page.goto('/');
+  await expect(page.getByText('Fidelio is ready to use offline.')).toBeVisible({
+    timeout: 15000,
+  });
   await expect(page.getByText('Make room in your wallet.')).toBeVisible();
   await waitOffline(page);
-  await expect(
-    page.getByText('Fidelio is ready to use offline.'),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Dismiss notification' }).click();
+  const notification = page.getByRole('button', {
+    name: 'Dismiss notification',
+  });
+  await expect(notification).toBeHidden({ timeout: 10000 });
   await page.screenshot({ path: 'test-results/wallet-empty.png' });
   await manualCard(page, 'Coop', '000123456');
   await manualCard(page, 'Bookstore', 'ABC-123');
-  await page.getByRole('button', { name: 'Dismiss notification' }).click();
+  await expect(notification).toBeHidden({ timeout: 10000 });
   await page.screenshot({ path: 'test-results/wallet-grid.png' });
   await page.getByRole('button', { name: 'Show card Coop' }).click();
   await expect(page.getByText('000123456', { exact: true })).toBeVisible();
@@ -130,7 +133,7 @@ for (const [format, value] of roundTrips) {
   test(`offline ${format} (${value}) barcode generation and image decoding round trip`, async ({
     page,
     context,
-  }) => {
+  }, testInfo) => {
     await page.goto('/');
     await expect(
       page.getByRole('button', { name: 'Add card', exact: true }),
@@ -140,25 +143,42 @@ for (const [format, value] of roundTrips) {
     await manualCard(page, 'Original', value, format);
     await page.getByRole('button', { name: 'Show card Original' }).click();
     const canvas = page.locator('canvas');
-    await expect
-      .poll(async () =>
-        canvas.evaluate(
-          (el: HTMLCanvasElement) =>
-            el.getContext('2d')?.getImageData(0, 0, 1, 1).data[3] ?? 0,
-        ),
-      )
-      .toBe(255);
-    const encoded = await canvas.evaluate((el: HTMLCanvasElement) =>
-      el.toDataURL('image/png'),
-    );
+    // The canvas is hidden until the asynchronous encoder has finished.
+    await expect(canvas).toBeVisible({ timeout: 15000 });
+    const encoded = await canvas.evaluate((el: HTMLCanvasElement) => {
+      const pixels = el
+        .getContext('2d')!
+        .getImageData(0, 0, el.width, el.height).data;
+      let black = false;
+      let white = false;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] !== 255) continue;
+        if (pixels[i] === 0 && pixels[i + 1] === 0 && pixels[i + 2] === 0)
+          black = true;
+        if (pixels[i] === 255 && pixels[i + 1] === 255 && pixels[i + 2] === 255)
+          white = true;
+        if (black && white) break;
+      }
+      if (!black || !white) throw new Error('Barcode canvas is incomplete');
+      return el.toDataURL('image/png');
+    });
+    const barcode = Buffer.from(encoded.split(',')[1], 'base64');
+    await testInfo.attach('generated-barcode', {
+      body: barcode,
+      contentType: 'image/png',
+    });
     await page.getByRole('button', { name: 'Back' }).click();
     await page.getByRole('button', { name: 'Add card', exact: true }).click();
     await page.getByLabel('Barcode photo').setInputFiles({
       name: 'barcode.png',
       mimeType: 'image/png',
-      buffer: Buffer.from(encoded.split(',')[1], 'base64'),
+      buffer: barcode,
     });
-    await page.getByRole('button', { name: 'Create a custom card' }).click();
+    const custom = page.getByRole('button', { name: 'Create a custom card' });
+    const scanError = page.getByRole('alert');
+    await expect(custom.or(scanError)).toBeVisible({ timeout: 15000 });
+    await expect(scanError, 'Barcode import reported an error').toHaveCount(0);
+    await custom.click();
     await expect(page.getByLabel('Barcode value')).toHaveValue(value);
     await expect(page.getByLabel('Barcode format')).toHaveValue(format);
   });
