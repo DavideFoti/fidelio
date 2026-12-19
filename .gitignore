@@ -1,0 +1,37 @@
+# Dependencies and package-manager caches
+node_modules/
+/.pnpm-store/
+
+# Vite production and end-to-end fixture builds
+/dist/
+/dist-update/
+/dist-subpath/
+/.vite/
+
+# Test and analysis output
+/playwright-report/
+/test-results/
+/coverage/
+/playwright/.cache/
+.eslintcache
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+
+# Log files
+*.log
+
+# Personal Fidelio backup exports
+fidelio-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json
+fidelio-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-part-*-of-*.json
+
+# Operating system and editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
