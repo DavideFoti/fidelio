@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+dist
+node_modules
+.pnpm-store
+playwright-report
+test-results
+public/icons
+dist-update/
+dist-subpath/
