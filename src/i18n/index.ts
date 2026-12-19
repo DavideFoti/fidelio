@@ -148,9 +148,9 @@ const en = {
   notReady: 'Waiting for initial offline caching',
   offlineUnavailable: 'Unavailable in this browser',
   updating: 'Updating Fidelio…',
-  install: 'Install on iPhone',
+  install: 'Install Fidelio',
   installHelp:
-    'In Safari, open the Share menu, choose Add to Home Screen, then Add. Open Fidelio from your Home Screen.',
+    'Open your browser menu or Share menu, select Install app or Add to Home Screen, then confirm. Launch Fidelio from your Home Screen or app launcher.',
   privacy: 'Privacy',
   privacyHelp:
     'All your cards stay on this device. No account, analytics, ads or remote barcode processing.',
@@ -346,9 +346,9 @@ const it: Record<Key, string> = {
   notReady: 'In attesa della cache iniziale',
   offlineUnavailable: 'Non disponibile in questo browser',
   updating: 'Aggiornamento di Fidelio…',
-  install: 'Installa su iPhone',
+  install: 'Installa Fidelio',
   installHelp:
-    'In Safari, apri il menu Condividi, scegli Aggiungi alla schermata Home, poi Aggiungi. Apri Fidelio dalla schermata Home.',
+    'Apri il menu del browser o il menu Condividi, seleziona Installa app o Aggiungi alla schermata Home, quindi conferma. Apri Fidelio dalla schermata Home o dall’elenco delle app.',
   privacy: 'Privacy',
   privacyHelp:
     'Le carte rimangono su questo dispositivo. Nessun account, tracciamento, pubblicità o elaborazione remota.',
